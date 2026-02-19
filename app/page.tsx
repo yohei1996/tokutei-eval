@@ -1,65 +1,74 @@
-import Image from "next/image";
+'use client'
+
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+
+const MOCK_WORKERS = [
+  { id: 'w1', name: 'グエン・ティ・アン', role: '外国人本人（自己評価）', isSelf: true },
+  { id: 'w2', name: '田中 マネージャー', role: '企業側評価者', isSelf: false },
+  { id: 'w3', name: 'チャン・ヴァン・フォン', role: '外国人本人（自己評価）', isSelf: true },
+]
 
 export default function Home() {
+  const router = useRouter()
+
+  const selectWorker = (worker: typeof MOCK_WORKERS[number]) => {
+    localStorage.setItem('tokutei-eval-user', JSON.stringify({
+      workerId: worker.id,
+      workerName: worker.name,
+      role: worker.role,
+    }))
+    router.push('/evaluate')
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-white flex flex-col items-center justify-center p-6">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-10">
+          <span className="inline-block text-xs font-semibold tracking-widest uppercase text-zinc-400 bg-zinc-100 px-3 py-1 rounded-full mb-4">
+            Prototype
+          </span>
+          <h1 className="text-3xl font-bold text-zinc-900 mb-2 tracking-tight">特定技能評価システム</h1>
+          <p className="text-zinc-500 text-sm">評価者を選択してください</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="flex flex-col gap-2.5 mb-8">
+          {MOCK_WORKERS.map(worker => (
+            <button
+              key={worker.id}
+              onClick={() => selectWorker(worker)}
+              className="w-full bg-white border border-zinc-200 rounded-2xl px-5 py-4 text-left hover:border-zinc-400 hover:shadow-md active:scale-[0.99] transition-all duration-150 group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-semibold text-zinc-900 text-base group-hover:text-zinc-700">{worker.name}</p>
+                  <p className="text-zinc-400 text-sm mt-0.5">{worker.role}</p>
+                </div>
+                <div className={`text-xs font-medium px-2.5 py-1 rounded-full ${
+                  worker.isSelf
+                    ? 'bg-blue-50 text-blue-600'
+                    : 'bg-amber-50 text-amber-700'
+                }`}>
+                  {worker.isSelf ? '自己評価' : '他者評価'}
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
-      </main>
-    </div>
-  );
+
+        <div className="relative flex items-center gap-3 mb-6">
+          <div className="flex-1 h-px bg-zinc-100" />
+          <span className="text-xs text-zinc-400 shrink-0">または</span>
+          <div className="flex-1 h-px bg-zinc-100" />
+        </div>
+
+        <Link
+          href="/report"
+          className="w-full block bg-zinc-50 border border-zinc-200 text-zinc-600 py-3.5 px-6 rounded-2xl text-center text-sm font-medium hover:bg-zinc-100 hover:border-zinc-300 transition-all"
+        >
+          レポートを見る →
+        </Link>
+      </div>
+    </main>
+  )
 }
